@@ -27,13 +27,13 @@ export const education = [
     school: "Indian Institute of Technology Madras",
     degree: "B.S. Data Science & Applications",
     period: "2023 – 2027",
-    grade: "CGPA 8.49 / 10",
+    grade: "CGPA 8.39 / 10",
   },
   {
     school: "University Institute of Technology, RGPV Bhopal",
     degree: "B.Tech. Computer Science & Engineering",
     period: "2023 – 2027",
-    grade: "CGPA 8.16 / 10",
+    grade: "CGPA 8.15 / 10",
   },
 ];
 
@@ -83,7 +83,7 @@ export const coursework = ["Data Structures & Algorithms", "OOP", "DBMS", "Opera
 // Curated from the seven case stacks. Only tools that appear in a case file.
 export const skills = [
   { group: "Backend & Systems", items: ["TypeScript", "Node.js", "Express", "Python", "Flask", "FastAPI", "PostgreSQL", "Redis Streams", "Celery"] },
-  { group: "Full-stack", items: ["React", "Next.js", "Vue 3", "Tailwind CSS", "Zod", "NextAuth"] },
+  { group: "Full-stack", items: ["React", "Next.js", "Vue 3", "Tailwind CSS", "Zod"] },
   { group: "Machine Learning & Data", items: ["scikit-learn", "LightGBM", "XGBoost", "implicit ALS", "pandas", "NumPy / SciPy"] },
   { group: "Tools & Infrastructure", items: ["Docker Compose", "GitHub Actions", "Nginx + PM2", "Cloudflare", "AWS EC2", "Vercel", "Vitest", "Playwright", "pytest", "k6"] },
 ];
