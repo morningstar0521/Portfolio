@@ -163,7 +163,7 @@ export default function Home() {
           id="index-title"
           kicker="A · The investigator's index"
           title="Seven files on the table"
-          intro="Production ownership first, then backend reliability, developer tooling and machine learning. Each file opens a full case."
+          intro="Production ownership first, then backend reliability, fraud scoring, developer tooling and machine learning. Each file opens a full case."
         />
         <ol className="border-t border-line">
           {cases.map((c) => (

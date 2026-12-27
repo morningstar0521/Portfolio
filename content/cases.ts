@@ -234,254 +234,8 @@ export const cases: CaseFile[] = [
     lastVerified: "2026-10-30",
   },
   {
-    slug: "readme-intelligence",
-    number: "03",
-    title: "The README That Told the Truth",
-    name: "README Intelligence",
-    classification: "Developer tooling",
-    categories: ["DEVELOPER TOOLS"],
-    status: "LIVE",
-    period: "2026",
-    note: "The README lied. The lockfile didn't.",
-    opening: "A README is a promise about a codebase. This tool checks whether the repository can actually keep it.",
-    summary:
-      "Extracts claims from a README and checks them against manifests, lockfiles, CI and Docker files. Web app, npm CLI and GitHub Action.",
-    problem:
-      "Documentation drifts. A README says one command, the package.json says another; it lists an environment variable the code never reads. README Intelligence extracts those claims and checks them against the repository's own evidence, without executing any repository code.",
-    role: ["Solo project."],
-    stack: ["TypeScript", "Next.js 14", "pnpm monorepo", "Zod", "Vitest", "Playwright", "GitHub Actions", "Vercel"],
-    stackShort: ["TypeScript", "Next.js 14", "pnpm monorepo", "Vitest", "Playwright"],
-    suspects: ["Commands the package.json contradicts", "Env variables the code never reads", "Docs drifting away from the repo"],
-    headline: { value: "87.4%", label: "F1 on environment variables, 59 hand-labelled READMEs", kind: "offline-eval" },
-    evidence: [
-      { value: "87.4%", label: "F1 · environment variables", kind: "offline-eval", note: "59 hand-labelled READMEs" },
-      { value: "77.8%", label: "F1 · commands", kind: "offline-eval", note: "59 hand-labelled READMEs" },
-      { value: "69.8%", label: "F1 · tech stack", kind: "offline-eval", note: "59 hand-labelled READMEs" },
-      { value: "592", label: "tests across 18 files", kind: "code-verified" },
-      { value: "10", label: "Playwright end-to-end tests in CI", kind: "code-verified" },
-      { value: "3", label: "ways to run it: web app, npm CLI (v0.1.4), GitHub Action", kind: "code-verified" },
-    ],
-    story: [
-      {
-        title: "Every claim has a source line",
-        points: [
-          "Each extracted value keeps a pointer to the exact README line it came from.",
-          "Claims are compared with manifests, lockfiles, CI configuration and Docker files.",
-          "Repository code is never executed during analysis.",
-        ],
-      },
-      {
-        title: "A gate that doesn't nag",
-        points: [
-          "The GitHub Action fails a pull request only when it adds a new README contradiction.",
-          "Old, existing issues don't block unrelated changes, so teams can adopt it on a messy repository without turning it off on day one.",
-        ],
-      },
-    ],
-    lessons: [
-      "Measure extraction against labelled data before trusting it. The F1 numbers show where the tool is strong (environment variables) and where it still misses (tech stack).",
-      "A CI check that fails on pre-existing problems gets disabled. Failing only on new contradictions is what makes it usable.",
-    ],
-    links: [
-      { label: "Open the web app", href: "https://readme-intelligence.vercel.app/", kind: "live" },
-      { label: "View the source", href: `${GH}/Readme-Intelligence`, kind: "source" },
-    ],
-    cli: "npx readme-intel",
-    caveat: "Rule-based analysis; no LLM is used. No usage or install numbers are claimed.",
-    lastVerified: "2026-10-30",
-  },
-  {
-    slug: "movielens",
-    number: "04",
-    title: "The Pattern Behind the Preference",
-    name: "MovieLens Recommender",
-    classification: "Machine learning · MLOps",
-    categories: ["MACHINE LEARNING"],
-    status: "LIVE",
-    period: "Jul 2026 · revised Oct 2026",
-    note: "Popular isn't the same as personal.",
-    opening: "A recommendation is useful only when it beats a simple guess, and can explain why it made the choice.",
-    summary:
-      "Implicit-feedback ALS on MovieLens 25M, evaluated against a popularity baseline and deployed with FastAPI + Streamlit.",
-    problem:
-      "Build and deploy a recommender from implicit feedback, prove it beats a Bayesian popularity baseline without leaking the future into training, and serve both known users and brand-new ones.",
-    role: ["Solo project (23 commits)."],
-    stack: ["Python 3.11", "implicit (ALS)", "NumPy", "SciPy sparse", "pandas", "Parquet", "FastAPI", "Streamlit", "pytest", "GitHub Actions", "Docker", "Hugging Face Spaces", "MLflow (local) / JSONL run log"],
-    stackShort: ["Python", "implicit ALS", "FastAPI", "Streamlit", "Docker"],
-    suspects: ["The future leaking into training", "A popularity baseline that is hard to beat", "Brand-new users with no history"],
-    headline: { value: "1.53×", label: "NDCG@10 over a Bayesian popularity baseline", kind: "offline-eval" },
-    evidence: [
-      { value: "0.09897 → 0.15108", label: "NDCG@10, baseline → ALS (1.53×)", kind: "offline-eval" },
-      { value: "6,255", label: "held-out users, chronological split", kind: "offline-eval" },
-      { value: "12.28M", label: "positive training interactions (ratings ≥ 3.5)", kind: "code-verified", note: "137,610 users × 24,337 items" },
-      { value: "4 + 1", label: "ALS configurations compared against the baseline", kind: "offline-eval" },
-      { value: "15", label: "pytest tests gating every push in CI", kind: "code-verified" },
-    ],
-    story: [
-      {
-        title: "No peeking at the future",
-        points: [
-          "Train and test are split chronologically, so the model never learns from interactions that happen after the ones it is tested on.",
-          "Precision, Recall and NDCG@10 are measured on 6,255 held-out users.",
-        ],
-      },
-      {
-        title: "Bigger was worse",
-        points: [
-          "Four ALS configurations were compared with the popularity baseline.",
-          "128 latent factors lowered NDCG@10 from 0.1511 to 0.1487, so the 64-factor model shipped.",
-        ],
-      },
-      {
-        title: "New users and explanations",
-        points: [
-          "Cold-start fold-in builds a vector for a brand-new user from a few picks, without retraining.",
-          "“Because you liked X” explanations come from item-factor similarity.",
-          "FastAPI and Streamlit run in one Docker container on Hugging Face Spaces.",
-        ],
-      },
-    ],
-    lessons: [
-      "Beat a strong simple baseline first. A Bayesian popularity ranker is hard to beat on MovieLens; a 1.53× NDCG gain over it means something.",
-      "More capacity is not automatically better. The 128-factor model overfit and lost NDCG, so the smaller one shipped.",
-    ],
-    hero: { src: "/cases/movielens/home.webp", alt: "MovieLens Recommender app with movie search and system panel showing ALS with 64 factors", caption: "Live on Hugging Face Spaces", width: 2000, height: 1130 },
-    shots: [
-      { src: "/cases/movielens/recommendations.webp", alt: "Top 10 recommendations, each with a 'because you liked' explanation", caption: "Top 10 picks, each explained by the movie you liked that led to it.", width: 2000, height: 1139 },
-      { src: "/cases/movielens/search.webp", alt: "Searching titles and adding movies you like", caption: "Pick a few movies you like: the cold-start fold-in builds your taste vector without retraining.", width: 2000, height: 1134 },
-      { src: "/cases/movielens/taste-profile.webp", alt: "Taste profile bar chart of genres from the picked movies", caption: "Taste profile built from your picks.", width: 2000, height: 1125 },
-    ],
-    links: [
-      { label: "Try the recommender", href: "https://morningstar0521-movielens-recommender.hf.space", kind: "live" },
-      { label: "View the source", href: `${GH}/movielens-recommender`, kind: "source" },
-    ],
-    lastVerified: "2026-10-30",
-  },
-  {
-    slug: "quickpark",
-    number: "05",
-    title: "One Space. One Booking.",
-    name: "QuickPark",
-    classification: "Full-stack · backend · Best Project Award",
-    award: "Best Project · IIT Madras",
-    categories: ["FULL-STACK", "BACKEND"],
-    status: "LIVE",
-    period: "2025",
-    note: "Two drivers, one spot. Only one gets it.",
-    opening: "A parking spot cannot belong to two bookings at once. The system has to enforce that rule even when requests arrive together.",
-    summary:
-      "Flask + Vue 3 parking platform on AWS EC2 that stays correct under concurrent bookings. Best Project Award, IIT Madras.",
-    problem:
-      "A parking platform for users and administrators. The hard part is not the screens; it is preventing double booking when many requests hit the same spot at once, while also running scheduled jobs, analytics and a real deployment.",
-    role: ["IIT Madras course project · Best Project Award (2025)."],
-    stack: ["Python", "Flask", "SQLAlchemy", "SQLite", "Vue.js 3", "Celery + Beat", "Redis", "JWT", "ReportLab", "Docker Compose", "Caddy", "Gunicorn", "AWS EC2"],
-    stackShort: ["Flask", "Vue 3", "Celery", "Redis", "AWS EC2"],
-    suspects: ["Many requests racing for one spot", "Double bookings slipping through", "Scheduled jobs and analytics running alongside"],
-    headline: { value: "40 → 1", label: "bookings on one spot under a parallel test, before and after the fix", kind: "code-verified" },
-    evidence: [
-      { value: "40 → 1", label: "bookings on one spot: old code vs fixed code under parallel load", kind: "code-verified" },
-      { value: "15 / 15", label: "concurrency checks pass inside the production container", kind: "code-verified" },
-      { value: "36", label: "JWT-secured REST endpoints with admin / user roles", kind: "code-verified" },
-      { value: "4", label: "services in Docker Compose: Caddy, Gunicorn, Celery, Redis", kind: "code-verified" },
-      { value: "5 + 2", label: "Celery tasks + scheduled jobs (email, PDF receipts, reports)", kind: "code-verified" },
-      { value: "30 s", label: "Redis cache TTL on 4 dashboard endpoints", kind: "code-verified" },
-    ],
-    story: [
-      {
-        title: "The race",
-        points: [
-          "Under a parallel test, the original code created 40 bookings on a single spot.",
-          "The fix uses atomic compare-and-set updates plus 2 partial unique indexes, so the database itself refuses a second active booking.",
-          "SELECT … FOR UPDATE was not the answer: it is a no-op on SQLite.",
-        ],
-      },
-      {
-        title: "Work off the request path",
-        points: [
-          "Emails, PDF receipts and monthly reports run as 5 Celery tasks and 2 scheduled jobs.",
-          "Four dashboard endpoints are cached in Redis with a 30-second TTL.",
-          "30-day admin analytics (hourly bookings, revenue, occupancy) with CSV and server-side PDF export.",
-        ],
-      },
-    ],
-    lessons: [
-      "Know what your database actually guarantees. Row locks that work on PostgreSQL silently do nothing on SQLite; constraints and atomic updates work on both.",
-      "Write the failing concurrency test first. Seeing 40 bookings on one spot is what proved the bug and, later, the fix.",
-    ],
-    links: [
-      { label: "Open QuickPark", href: "http://65-2-59-216.sslip.io/", kind: "live" },
-      { label: "View the source", href: `${GH}/Quick-Park`, kind: "source" },
-    ],
-    caveat: "The live demo runs on an IP-based demo host (sslip.io) on AWS EC2.",
-    hero: { src: "/cases/quickpark/home.webp", alt: "QuickPark landing page with a car in a parking garage", caption: "QuickPark on AWS EC2", width: 2000, height: 1125 },
-    shots: [
-      { src: "/cases/quickpark/spot-layout.webp", alt: "QuickPark lot view with 24 parking spots showing availability", caption: "Lot view: live spot availability, auto-assign or pick a spot.", width: 2000, height: 1143 },
-      { src: "/cases/quickpark/admin-lots.webp", alt: "QuickPark admin table of parking lots with rates, occupancy and revenue", caption: "Admin: manage lots, rates and revenue (test data).", width: 2000, height: 1144 },
-      { src: "/cases/quickpark/user-dashboard.webp", alt: "QuickPark user dashboard with active parking session and recent bookings", caption: "User dashboard with an active session (test account).", width: 2000, height: 1139 },
-      { src: "/cases/quickpark/receipt.webp", alt: "QuickPark parking receipt with booking, location and time details", caption: "Booking receipt with PDF download.", width: 2000, height: 1146 },
-    ],
-    lastVerified: "2026-10-30",
-  },
-  {
-    slug: "comment-category-prediction",
-    number: "06",
-    title: "2,343 Suspects",
-    name: "Comment Category Prediction",
-    classification: "Machine learning · NLP competition",
-    categories: ["MACHINE LEARNING"],
-    status: "COMPETITION PROJECT",
-    period: "2026",
-    note: "Misspellings are confessions.",
-    opening: "Nearly two hundred thousand comments. Four imbalanced classes. The useful signal is often hiding in the way a word is misspelled.",
-    summary: "Ranked 5th of 2,343 in an IIT Madras Kaggle competition with a 9-model blend over 198K comments.",
-    problem:
-      "Classify about 198,000 comments into four imbalanced categories, where the smallest class is only 2.8% of the data. Part of the IIT Madras ML course's Kaggle competition.",
-    role: ["Solo project."],
-    stack: ["Python", "scikit-learn (Pipeline, ColumnTransformer, TF-IDF, HalvingRandomSearchCV)", "XGBoost", "LightGBM", "SciPy", "pandas"],
-    stackShort: ["scikit-learn", "LightGBM", "XGBoost", "TF-IDF", "SciPy"],
-    suspects: ["~198,000 comments to sort", "Four imbalanced categories", "A smallest class of only 2.8%"],
-    headline: { value: "5th / 2,343", label: "Kaggle competition, IIT Madras", kind: "competition" },
-    evidence: [
-      { value: "5th / 2,343", label: "final rank · public score 0.84870", kind: "competition" },
-      { value: "0.916", label: "out-of-fold accuracy (3-fold)", kind: "offline-eval" },
-      { value: "0.829", label: "out-of-fold macro F1", kind: "offline-eval" },
-      { value: "+0.6 pts", label: "blend accuracy over the best single model (0.910)", kind: "offline-eval" },
-      { value: "116", label: "engineered numeric features + 3 categorical", kind: "code-verified" },
-      { value: "0.26", label: "highest blend weight: the character n-gram model", kind: "offline-eval" },
-    ],
-    story: [
-      {
-        title: "Nine witnesses",
-        points: [
-          "Five logistic regressions on different text views, plus LightGBM, XGBoost, Random Forest and a numeric-only LightGBM.",
-          "Blend weights fitted with Nelder–Mead on 3-fold out-of-fold predictions.",
-        ],
-      },
-      {
-        title: "The misspelling clue",
-        points: [
-          "The character n-gram model earned the highest blend weight (0.26).",
-          "Character n-grams still match when someone deliberately misspells a toxic word, which word-level features miss.",
-        ],
-      },
-      {
-        title: "No leakage",
-        points: [
-          "116 numeric features: toxicity, engagement, identity, time and length signals.",
-          "All preprocessing lives inside scikit-learn Pipelines so validation folds never see training statistics.",
-        ],
-      },
-    ],
-    lessons: [
-      "Tuning is not automatically a win. A tuned XGBoost (HalvingRandomSearchCV on a subset) scored 0.874, below the untuned model's 0.911.",
-      "Optimise the metric you are judged on. Out-of-fold accuracy (0.916) sits well above the public score (0.849), while macro F1 (0.829) sits much closer to it.",
-    ],
-    links: [{ label: "View the experiment", href: `${GH}/Comment-Category-Prediction`, kind: "source" }],
-    lastVerified: "2026-10-30",
-  },
-  {
     slug: "tripwire",
-    number: "07",
+    number: "03",
     title: "The Model on Probation",
     name: "Tripwire",
     classification: "Machine learning · MLOps · fraud scoring",
@@ -557,6 +311,252 @@ export const cases: CaseFile[] = [
       { src: "/cases/tripwire/disagreement.webp", alt: "Line chart of how often the two models made different review decisions", caption: "How often the challenger would have decided differently: 859 of 20,000 events.", width: 1280, height: 512 },
     ],
     lastVerified: "2026-12-27",
+  },
+  {
+    slug: "readme-intelligence",
+    number: "04",
+    title: "The README That Told the Truth",
+    name: "README Intelligence",
+    classification: "Developer tooling",
+    categories: ["DEVELOPER TOOLS"],
+    status: "LIVE",
+    period: "2026",
+    note: "The README lied. The lockfile didn't.",
+    opening: "A README is a promise about a codebase. This tool checks whether the repository can actually keep it.",
+    summary:
+      "Extracts claims from a README and checks them against manifests, lockfiles, CI and Docker files. Web app, npm CLI and GitHub Action.",
+    problem:
+      "Documentation drifts. A README says one command, the package.json says another; it lists an environment variable the code never reads. README Intelligence extracts those claims and checks them against the repository's own evidence, without executing any repository code.",
+    role: ["Solo project."],
+    stack: ["TypeScript", "Next.js 14", "pnpm monorepo", "Zod", "Vitest", "Playwright", "GitHub Actions", "Vercel"],
+    stackShort: ["TypeScript", "Next.js 14", "pnpm monorepo", "Vitest", "Playwright"],
+    suspects: ["Commands the package.json contradicts", "Env variables the code never reads", "Docs drifting away from the repo"],
+    headline: { value: "87.4%", label: "F1 on environment variables, 59 hand-labelled READMEs", kind: "offline-eval" },
+    evidence: [
+      { value: "87.4%", label: "F1 · environment variables", kind: "offline-eval", note: "59 hand-labelled READMEs" },
+      { value: "77.8%", label: "F1 · commands", kind: "offline-eval", note: "59 hand-labelled READMEs" },
+      { value: "69.8%", label: "F1 · tech stack", kind: "offline-eval", note: "59 hand-labelled READMEs" },
+      { value: "592", label: "tests across 18 files", kind: "code-verified" },
+      { value: "10", label: "Playwright end-to-end tests in CI", kind: "code-verified" },
+      { value: "3", label: "ways to run it: web app, npm CLI (v0.1.4), GitHub Action", kind: "code-verified" },
+    ],
+    story: [
+      {
+        title: "Every claim has a source line",
+        points: [
+          "Each extracted value keeps a pointer to the exact README line it came from.",
+          "Claims are compared with manifests, lockfiles, CI configuration and Docker files.",
+          "Repository code is never executed during analysis.",
+        ],
+      },
+      {
+        title: "A gate that doesn't nag",
+        points: [
+          "The GitHub Action fails a pull request only when it adds a new README contradiction.",
+          "Old, existing issues don't block unrelated changes, so teams can adopt it on a messy repository without turning it off on day one.",
+        ],
+      },
+    ],
+    lessons: [
+      "Measure extraction against labelled data before trusting it. The F1 numbers show where the tool is strong (environment variables) and where it still misses (tech stack).",
+      "A CI check that fails on pre-existing problems gets disabled. Failing only on new contradictions is what makes it usable.",
+    ],
+    links: [
+      { label: "Open the web app", href: "https://readme-intelligence.vercel.app/", kind: "live" },
+      { label: "View the source", href: `${GH}/Readme-Intelligence`, kind: "source" },
+    ],
+    cli: "npx readme-intel",
+    caveat: "Rule-based analysis; no LLM is used. No usage or install numbers are claimed.",
+    lastVerified: "2026-10-30",
+  },
+  {
+    slug: "movielens",
+    number: "05",
+    title: "The Pattern Behind the Preference",
+    name: "MovieLens Recommender",
+    classification: "Machine learning · MLOps",
+    categories: ["MACHINE LEARNING"],
+    status: "LIVE",
+    period: "Jul 2026 · revised Oct 2026",
+    note: "Popular isn't the same as personal.",
+    opening: "A recommendation is useful only when it beats a simple guess, and can explain why it made the choice.",
+    summary:
+      "Implicit-feedback ALS on MovieLens 25M, evaluated against a popularity baseline and deployed with FastAPI + Streamlit.",
+    problem:
+      "Build and deploy a recommender from implicit feedback, prove it beats a Bayesian popularity baseline without leaking the future into training, and serve both known users and brand-new ones.",
+    role: ["Solo project (23 commits)."],
+    stack: ["Python 3.11", "implicit (ALS)", "NumPy", "SciPy sparse", "pandas", "Parquet", "FastAPI", "Streamlit", "pytest", "GitHub Actions", "Docker", "Hugging Face Spaces", "MLflow (local) / JSONL run log"],
+    stackShort: ["Python", "implicit ALS", "FastAPI", "Streamlit", "Docker"],
+    suspects: ["The future leaking into training", "A popularity baseline that is hard to beat", "Brand-new users with no history"],
+    headline: { value: "1.53×", label: "NDCG@10 over a Bayesian popularity baseline", kind: "offline-eval" },
+    evidence: [
+      { value: "0.09897 → 0.15108", label: "NDCG@10, baseline → ALS (1.53×)", kind: "offline-eval" },
+      { value: "6,255", label: "held-out users, chronological split", kind: "offline-eval" },
+      { value: "12.28M", label: "positive training interactions (ratings ≥ 3.5)", kind: "code-verified", note: "137,610 users × 24,337 items" },
+      { value: "4 + 1", label: "ALS configurations compared against the baseline", kind: "offline-eval" },
+      { value: "15", label: "pytest tests gating every push in CI", kind: "code-verified" },
+    ],
+    story: [
+      {
+        title: "No peeking at the future",
+        points: [
+          "Train and test are split chronologically, so the model never learns from interactions that happen after the ones it is tested on.",
+          "Precision, Recall and NDCG@10 are measured on 6,255 held-out users.",
+        ],
+      },
+      {
+        title: "Bigger was worse",
+        points: [
+          "Four ALS configurations were compared with the popularity baseline.",
+          "128 latent factors lowered NDCG@10 from 0.1511 to 0.1487, so the 64-factor model shipped.",
+        ],
+      },
+      {
+        title: "New users and explanations",
+        points: [
+          "Cold-start fold-in builds a vector for a brand-new user from a few picks, without retraining.",
+          "“Because you liked X” explanations come from item-factor similarity.",
+          "FastAPI and Streamlit run in one Docker container on Hugging Face Spaces.",
+        ],
+      },
+    ],
+    lessons: [
+      "Beat a strong simple baseline first. A Bayesian popularity ranker is hard to beat on MovieLens; a 1.53× NDCG gain over it means something.",
+      "More capacity is not automatically better. The 128-factor model overfit and lost NDCG, so the smaller one shipped.",
+    ],
+    hero: { src: "/cases/movielens/home.webp", alt: "MovieLens Recommender app with movie search and system panel showing ALS with 64 factors", caption: "Live on Hugging Face Spaces", width: 2000, height: 1130 },
+    shots: [
+      { src: "/cases/movielens/recommendations.webp", alt: "Top 10 recommendations, each with a 'because you liked' explanation", caption: "Top 10 picks, each explained by the movie you liked that led to it.", width: 2000, height: 1139 },
+      { src: "/cases/movielens/search.webp", alt: "Searching titles and adding movies you like", caption: "Pick a few movies you like: the cold-start fold-in builds your taste vector without retraining.", width: 2000, height: 1134 },
+      { src: "/cases/movielens/taste-profile.webp", alt: "Taste profile bar chart of genres from the picked movies", caption: "Taste profile built from your picks.", width: 2000, height: 1125 },
+    ],
+    links: [
+      { label: "Try the recommender", href: "https://morningstar0521-movielens-recommender.hf.space", kind: "live" },
+      { label: "View the source", href: `${GH}/movielens-recommender`, kind: "source" },
+    ],
+    lastVerified: "2026-10-30",
+  },
+  {
+    slug: "quickpark",
+    number: "06",
+    title: "One Space. One Booking.",
+    name: "QuickPark",
+    classification: "Full-stack · backend · Best Project Award",
+    award: "Best Project · IIT Madras",
+    categories: ["FULL-STACK", "BACKEND"],
+    status: "LIVE",
+    period: "2025",
+    note: "Two drivers, one spot. Only one gets it.",
+    opening: "A parking spot cannot belong to two bookings at once. The system has to enforce that rule even when requests arrive together.",
+    summary:
+      "Flask + Vue 3 parking platform on AWS EC2 that stays correct under concurrent bookings. Best Project Award, IIT Madras.",
+    problem:
+      "A parking platform for users and administrators. The hard part is not the screens; it is preventing double booking when many requests hit the same spot at once, while also running scheduled jobs, analytics and a real deployment.",
+    role: ["IIT Madras course project · Best Project Award (2025)."],
+    stack: ["Python", "Flask", "SQLAlchemy", "SQLite", "Vue.js 3", "Celery + Beat", "Redis", "JWT", "ReportLab", "Docker Compose", "Caddy", "Gunicorn", "AWS EC2"],
+    stackShort: ["Flask", "Vue 3", "Celery", "Redis", "AWS EC2"],
+    suspects: ["Many requests racing for one spot", "Double bookings slipping through", "Scheduled jobs and analytics running alongside"],
+    headline: { value: "40 → 1", label: "bookings on one spot under a parallel test, before and after the fix", kind: "code-verified" },
+    evidence: [
+      { value: "40 → 1", label: "bookings on one spot: old code vs fixed code under parallel load", kind: "code-verified" },
+      { value: "15 / 15", label: "concurrency checks pass inside the production container", kind: "code-verified" },
+      { value: "36", label: "JWT-secured REST endpoints with admin / user roles", kind: "code-verified" },
+      { value: "4", label: "services in Docker Compose: Caddy, Gunicorn, Celery, Redis", kind: "code-verified" },
+      { value: "5 + 2", label: "Celery tasks + scheduled jobs (email, PDF receipts, reports)", kind: "code-verified" },
+      { value: "30 s", label: "Redis cache TTL on 4 dashboard endpoints", kind: "code-verified" },
+    ],
+    story: [
+      {
+        title: "The race",
+        points: [
+          "Under a parallel test, the original code created 40 bookings on a single spot.",
+          "The fix uses atomic compare-and-set updates plus 2 partial unique indexes, so the database itself refuses a second active booking.",
+          "SELECT … FOR UPDATE was not the answer: it is a no-op on SQLite.",
+        ],
+      },
+      {
+        title: "Work off the request path",
+        points: [
+          "Emails, PDF receipts and monthly reports run as 5 Celery tasks and 2 scheduled jobs.",
+          "Four dashboard endpoints are cached in Redis with a 30-second TTL.",
+          "30-day admin analytics (hourly bookings, revenue, occupancy) with CSV and server-side PDF export.",
+        ],
+      },
+    ],
+    lessons: [
+      "Know what your database actually guarantees. Row locks that work on PostgreSQL silently do nothing on SQLite; constraints and atomic updates work on both.",
+      "Write the failing concurrency test first. Seeing 40 bookings on one spot is what proved the bug and, later, the fix.",
+    ],
+    links: [
+      { label: "Open QuickPark", href: "http://65-2-59-216.sslip.io/", kind: "live" },
+      { label: "View the source", href: `${GH}/Quick-Park`, kind: "source" },
+    ],
+    caveat: "The live demo runs on an IP-based demo host (sslip.io) on AWS EC2.",
+    hero: { src: "/cases/quickpark/home.webp", alt: "QuickPark landing page with a car in a parking garage", caption: "QuickPark on AWS EC2", width: 2000, height: 1125 },
+    shots: [
+      { src: "/cases/quickpark/spot-layout.webp", alt: "QuickPark lot view with 24 parking spots showing availability", caption: "Lot view: live spot availability, auto-assign or pick a spot.", width: 2000, height: 1143 },
+      { src: "/cases/quickpark/admin-lots.webp", alt: "QuickPark admin table of parking lots with rates, occupancy and revenue", caption: "Admin: manage lots, rates and revenue (test data).", width: 2000, height: 1144 },
+      { src: "/cases/quickpark/user-dashboard.webp", alt: "QuickPark user dashboard with active parking session and recent bookings", caption: "User dashboard with an active session (test account).", width: 2000, height: 1139 },
+      { src: "/cases/quickpark/receipt.webp", alt: "QuickPark parking receipt with booking, location and time details", caption: "Booking receipt with PDF download.", width: 2000, height: 1146 },
+    ],
+    lastVerified: "2026-10-30",
+  },
+  {
+    slug: "comment-category-prediction",
+    number: "07",
+    title: "2,343 Suspects",
+    name: "Comment Category Prediction",
+    classification: "Machine learning · NLP competition",
+    categories: ["MACHINE LEARNING"],
+    status: "COMPETITION PROJECT",
+    period: "2026",
+    note: "Misspellings are confessions.",
+    opening: "Nearly two hundred thousand comments. Four imbalanced classes. The useful signal is often hiding in the way a word is misspelled.",
+    summary: "Ranked 5th of 2,343 in an IIT Madras Kaggle competition with a 9-model blend over 198K comments.",
+    problem:
+      "Classify about 198,000 comments into four imbalanced categories, where the smallest class is only 2.8% of the data. Part of the IIT Madras ML course's Kaggle competition.",
+    role: ["Solo project."],
+    stack: ["Python", "scikit-learn (Pipeline, ColumnTransformer, TF-IDF, HalvingRandomSearchCV)", "XGBoost", "LightGBM", "SciPy", "pandas"],
+    stackShort: ["scikit-learn", "LightGBM", "XGBoost", "TF-IDF", "SciPy"],
+    suspects: ["~198,000 comments to sort", "Four imbalanced categories", "A smallest class of only 2.8%"],
+    headline: { value: "5th / 2,343", label: "Kaggle competition, IIT Madras", kind: "competition" },
+    evidence: [
+      { value: "5th / 2,343", label: "final rank · public score 0.84870", kind: "competition" },
+      { value: "0.916", label: "out-of-fold accuracy (3-fold)", kind: "offline-eval" },
+      { value: "0.829", label: "out-of-fold macro F1", kind: "offline-eval" },
+      { value: "+0.6 pts", label: "blend accuracy over the best single model (0.910)", kind: "offline-eval" },
+      { value: "116", label: "engineered numeric features + 3 categorical", kind: "code-verified" },
+      { value: "0.26", label: "highest blend weight: the character n-gram model", kind: "offline-eval" },
+    ],
+    story: [
+      {
+        title: "Nine witnesses",
+        points: [
+          "Five logistic regressions on different text views, plus LightGBM, XGBoost, Random Forest and a numeric-only LightGBM.",
+          "Blend weights fitted with Nelder–Mead on 3-fold out-of-fold predictions.",
+        ],
+      },
+      {
+        title: "The misspelling clue",
+        points: [
+          "The character n-gram model earned the highest blend weight (0.26).",
+          "Character n-grams still match when someone deliberately misspells a toxic word, which word-level features miss.",
+        ],
+      },
+      {
+        title: "No leakage",
+        points: [
+          "116 numeric features: toxicity, engagement, identity, time and length signals.",
+          "All preprocessing lives inside scikit-learn Pipelines so validation folds never see training statistics.",
+        ],
+      },
+    ],
+    lessons: [
+      "Tuning is not automatically a win. A tuned XGBoost (HalvingRandomSearchCV on a subset) scored 0.874, below the untuned model's 0.911.",
+      "Optimise the metric you are judged on. Out-of-fold accuracy (0.916) sits well above the public score (0.849), while macro F1 (0.829) sits much closer to it.",
+    ],
+    links: [{ label: "View the experiment", href: `${GH}/Comment-Category-Prediction`, kind: "source" }],
+    lastVerified: "2026-10-30",
   },
 ];
 
