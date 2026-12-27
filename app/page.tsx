@@ -106,9 +106,9 @@ export default function Home() {
 
             {/* Proof line: verified results only, each opens its case */}
             <ul className="enter mt-10 grid max-w-2xl grid-cols-1 border-t border-line sm:grid-cols-3" style={{ "--i": 4 } as React.CSSProperties}>
-              {proof.map((p) => (
+              {proof.map((p, i) => (
                 <li key={p.slug} className="border-b border-line sm:border-b-0 sm:border-r sm:last:border-r-0">
-                  <Link href={`/case-files/${p.slug}`} className="group block py-4 sm:px-4 sm:first:pl-0">
+                  <Link href={`/case-files/${p.slug}`} className={`group block py-4 ${i === 0 ? "sm:pr-5" : "sm:px-5"}`}>
                     <span className="proof-value display inline-block text-[clamp(28px,2.4vw,36px)] leading-none text-fg group-hover:text-crimson">{p.value}</span>
                     <span className="mt-1.5 block text-[13px] leading-snug text-muted">{p.label}</span>
                   </Link>
