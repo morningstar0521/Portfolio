@@ -198,7 +198,7 @@ export function LedgerDemo() {
       {/* Controls */}
       <div className="min-w-0 border border-line bg-card p-5 md:p-6 lg:col-span-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="label !text-[11px] text-faint">Live service · AWS EC2</p>
+          <p className="label !text-[11px] text-faint">Live service · Azure VM</p>
           <span className={`label inline-flex items-center gap-2 !text-[11px] ${online === "up" ? "text-success" : online === "down" ? "text-crimson" : "text-faint"}`}>
             <span className={`h-2 w-2 rounded-full ${online === "up" ? "bg-success" : online === "down" ? "bg-crimson" : "bg-faint"}`} />
             {online === "up" ? "Ready" : online === "down" ? "Offline" : "Checking"}
@@ -296,7 +296,7 @@ export function LedgerDemo() {
             </table>
           </div>
           <p className="border-t border-line px-4 py-2 text-[12px] text-faint">
-            Backend = proxy to EC2 and back. Round trip = your browser to this site and back. Both include internet latency; they are not the local benchmark numbers above.
+            Backend = proxy to the Azure VM and back. Round trip = your browser to this site and back. Both include internet latency; they are not the local benchmark numbers above.
           </p>
         </div>
       </div>

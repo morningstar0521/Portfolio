@@ -211,7 +211,7 @@ async function CaseBody({ params }: Pick<PageProps<"/case-files/[slug]">, "param
           {c.slug === "idempotent-event-processor" && (
             <Section id="interrogate" n="Live" title="Interrogate it yourself">
               <p className="measure mb-8 text-[17px] leading-relaxed text-muted">
-                This talks to the real service running on AWS EC2: PostgreSQL, Redis Streams, relay and workers. Try to make it
+                This talks to the real service running on an Azure VM: PostgreSQL, Redis Streams, relay and workers. Try to make it
                 charge twice. <span className="hand text-[22px] text-crimson">You won&apos;t.</span>
               </p>
               <LedgerDemo />
