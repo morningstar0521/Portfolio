@@ -259,7 +259,7 @@ export const cases: CaseFile[] = [
       { value: "+0.022", label: "PR-AUC gain that promoted the retrained model, on 20,000 replayed events", kind: "offline-eval", note: "95% CI +0.007 to +0.037" },
       { value: "155 ms", label: "end-to-end p95 at 50 events/s", kind: "local-benchmark", note: "Apple M1 Pro, Docker" },
       { value: "1,000 / 1,000", label: "events scored once after the Redis stream database was wiped twice mid-run", kind: "code-verified", note: "Synthetic fixture; feature store kept" },
-      { value: "191", label: "tests on pandas 2 and 3, then a full Docker smoke test in CI", kind: "code-verified" },
+      { value: "211", label: "tests on pandas 2 and 3, then a full Docker smoke test in CI", kind: "code-verified" },
     ],
     story: [
       {
@@ -276,6 +276,7 @@ export const cases: CaseFile[] = [
           "Scoring one event at a time could not keep up at 50 events/s: end-to-end p95 reached 13.3 s.",
           "Scoring each stream batch in one model call, while still writing and acknowledging every event on its own, cut it to 155 ms.",
           "The full pipeline held about 220 events/s locally. The single sequential sender was the limit, not the scorer.",
+          "Given a 20,000-event backlog, the scorer alone drained 343.5 events/s locally. The model took about a fifth of that time; the rest was per-event lookups and writes.",
         ],
       },
       {
@@ -283,6 +284,7 @@ export const cases: CaseFile[] = [
         points: [
           "PSI is tracked on 16 features, plus recall once the true labels arrive.",
           "The natural replay never drifted enough to raise an alarm, so the alarm was tested with a clearly labelled injected shift.",
+          "In a simulation with chargeback-like label delays (about 30 days), the recall check fires about 17 days later than with instant labels. Waiting for labels, not the model, sets how fast decay is caught.",
         ],
       },
       {
@@ -295,7 +297,7 @@ export const cases: CaseFile[] = [
       },
     ],
     lessons: [
-      "Test the features you are proud of. The velocity features gave no measurable lift; the identity features added 0.021 PR-AUC.",
+      "Test the features you are proud of. The velocity features gave no net lift: across 3 seeds they helped lightly active accounts and hurt the busiest. The identity features added 0.021 PR-AUC, and 0.025 on the 21% of payments that carry identity data.",
       "Make sure the test can say no. Running a model that should lose through the promotion test is what makes a pass mean something.",
     ],
     links: [
@@ -310,7 +312,7 @@ export const cases: CaseFile[] = [
       { src: "/cases/tripwire/drift.webp", alt: "Bar chart of PSI for 16 features, all below 0.10, with a table of rule decisions", caption: "Drift check: every feature stayed below 0.10 in this run. Below it, the log of automated decisions.", width: 1280, height: 877 },
       { src: "/cases/tripwire/disagreement.webp", alt: "Line chart of how often the two models made different review decisions", caption: "How often the challenger would have decided differently: 859 of 20,000 events.", width: 1280, height: 512 },
     ],
-    lastVerified: "2026-12-27",
+    lastVerified: "2026-12-28",
   },
   {
     slug: "readme-intelligence",
