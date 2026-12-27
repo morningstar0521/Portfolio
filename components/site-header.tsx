@@ -1,18 +1,15 @@
 import Link from "next/link";
 import { NavLinks } from "./nav-links";
-import { Mark } from "./mark";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
     <header className="site-header no-print sticky top-0 z-50 border-b border-line bg-ground/90 backdrop-blur-md">
       <div className="header-row wrap flex items-stretch justify-between gap-6">
-        <Link href="/" className="group flex items-center gap-3 self-center">
-          <Mark className="h-9 w-9 shrink-0 text-fg transition-colors group-hover:text-alert" />
-          {/* Wordmark: tracked monospace capitals, like a typed file label */}
-          <span className="flex flex-col max-sm:sr-only md:max-lg:sr-only">
-            <span className="font-mono text-[15px] leading-none font-medium tracking-[0.3em] whitespace-nowrap text-fg uppercase">Shubh Ghiya</span>
-            <span className="label mt-1.5 hidden !text-[9.5px] !tracking-[0.22em] whitespace-nowrap text-faint xl:block">Software engineer · case archive</span>
+        <Link href="/" aria-label="Shubh Ghiya home" className="group flex shrink-0 items-center gap-2 self-center text-fg transition-colors hover:text-alert">
+          <span className="font-sans text-[clamp(13px,1.2vw,20px)] leading-none font-bold tracking-[-0.04em]">THE</span>
+          <span className="border-[2px] border-current px-[0.12em] py-[0.12em] font-sans text-[clamp(19px,2.2vw,34px)] leading-[0.9] font-extrabold tracking-[-0.045em] whitespace-nowrap">
+            SHUBH GHIYA
           </span>
         </Link>
 
