@@ -18,7 +18,7 @@ const method = [
   ["Reproduce it before fixing it", "A parallel test put 40 bookings on one parking spot. After the fix: one.", "quickpark"],
   ["Measure against an honest baseline", "Beat a Bayesian popularity baseline 1.53× on a chronological split, so the future never leaks in.", "movielens"],
   ["Check, don't trust", "Read a README's claims and verify them against the repo itself, without running its code.", "readme-intelligence"],
-  ["Plan for the dependency going down", "If one AI provider fails, another takes over, and rules fill whatever the models miss.", "venturelens"],
+  ["Plan for the dependency going down", "Wipe the Redis stream database twice mid-run. All 1,000 events in the test still get exactly one score.", "tripwire"],
 ] as const;
 
 const focus = [

@@ -28,11 +28,11 @@ const strongest = [
     note: "Local load test, not production",
   },
   {
-    slug: "movielens",
-    value: "0.099 → 0.151",
-    label: "NDCG@10 against a Bayesian popularity baseline (1.53×), on 6,255 held-out users.",
+    slug: "tripwire",
+    value: "0.167 → 0.586",
+    label: "PR-AUC for fraud scoring, logistic regression to LightGBM, on 44,290 later transactions the model never saw.",
     kind: "offline-eval" as const,
-    note: "Chronological split",
+    note: "Time-ordered split, 3 seeds",
   },
 ];
 
@@ -163,7 +163,7 @@ export default function Home() {
           id="index-title"
           kicker="A · The investigator's index"
           title="Seven files on the table"
-          intro="Production ownership first, then backend reliability, developer tooling, machine learning and AI. Each file opens a full case."
+          intro="Production ownership first, then backend reliability, developer tooling and machine learning. Each file opens a full case."
         />
         <ol className="border-t border-line">
           {cases.map((c) => (

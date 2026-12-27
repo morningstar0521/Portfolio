@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       { source: "/red-john", destination: "/contact", permanent: true },
       // The resume lives on the contact page now; old /resume links open the PDF.
       { source: "/resume", destination: "/resume/Shubh-Ghiya-SDE-Resume.pdf", permanent: false },
+      // Case 07 used to be VentureLens; keep old links working.
+      { source: "/case-files/venturelens", destination: "/case-files", permanent: false },
     ];
   },
 };

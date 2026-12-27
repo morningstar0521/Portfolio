@@ -278,57 +278,57 @@ function CommentCategory() {
   );
 }
 
-function VentureLens() {
-  const dims = [
-    ["Market", 30],
-    ["Feasibility", 25],
-    ["Competition", 20],
-    ["Risk", 15],
-    ["Innovation", 10],
-  ] as const;
+function Tripwire() {
   return (
     <div className="grid gap-5">
-      <Panel title="Venture Score · 5 weighted dimensions">
-        <div className="flex h-16 w-full" role="img" aria-label="Weights: market 30%, feasibility 25%, competition 20%, risk 15%, innovation 10%">
-          {dims.map(([d, w], i) => (
-            <div
-              key={d}
-              className="flex flex-col justify-end border-r border-ground px-2 pb-2"
-              style={{ width: `${w}%`, background: `color-mix(in srgb, var(--color-crimson-bright) ${95 - i * 17}%, transparent)` }}
-            >
-              <span className="font-mono text-[12px] text-fg">{w}%</span>
-            </div>
-          ))}
-        </div>
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] text-muted sm:grid-cols-5">
-          {dims.map(([d, w]) => (
-            <li key={d}>
-              {d} <span className="text-faint">{w}%</span>
-            </li>
-          ))}
-        </ul>
+      <Panel title="Scoring path · one row per event and model version" note="The event stream comes from Case 02. Messages can be delivered more than once; the database key keeps a single score.">
+        <Flow
+          label="Scoring path"
+          steps={[
+            { title: "Event Processor", sub: "Fan-out stream from Case 02" },
+            { title: "Scorer reads a batch", sub: "Shared feature package" },
+            { title: "LightGBM", sub: "One model call per batch" },
+            { title: "Write the score", sub: "Unique per event + model version", accent: true },
+            { title: "Then acknowledge", sub: "A crash before this is retried" },
+          ]}
+        />
       </Panel>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Scoring path" note="Any section a model fails to return is filled by a rule-based scorer.">
-          <Flow
-            label="Scoring with fallback"
-            steps={[
-              { title: "Gemini 2.5 Flash ∥ Groq gpt-oss-120b", sub: "Market ∥ competition, risk, feasibility" },
-              { title: "Merge", sub: "One 0–100 Venture Score", accent: true },
-              { title: "Rules fallback", sub: "Fills any section a model misses" },
+        <Panel title="PR-AUC · time-ordered test window" note="LightGBM is the mean of 3 seeds (± 0.002). Test window: 44,290 transactions, 3.91% fraud.">
+          <Bars
+            label="Higher is better"
+            max={0.65}
+            bars={[
+              { label: "Logistic regression", value: 0.167, display: "0.167" },
+              { label: "LightGBM", value: 0.586, display: "0.586", accent: true },
             ]}
           />
         </Panel>
-        <Panel title="The 70+ gate" note="Checked in the server action and the API route, not only in the interface.">
-          <div className="flex items-center gap-4">
-            <span className="display text-[72px] leading-none text-fg">70+</span>
-            <span className="text-[15px] leading-snug text-muted">
-              unlocks team building, where a 3-tier engine (Gemini → Groq → rules) suggests founding roles and drops
-              duplicates of roles already posted.
-            </span>
-          </div>
+        <Panel title="End-to-end p95 · local, 50 events/s" note="Apple M1 Pro, Docker. Same guarantees in both runs: every event is still written, then acknowledged, on its own.">
+          <Bars
+            label="Lower is better"
+            max={13300}
+            bars={[
+              { label: "One event per model call", value: 13300, display: "13.3 s" },
+              { label: "One batch per model call", value: 155, display: "155 ms", accent: true },
+            ]}
+          />
         </Panel>
       </div>
+      <Panel title="The promotion test · PR-AUC difference vs the champion" note="Both challengers scored the same events as the champion, in shadow.">
+        <div className="grid gap-5 md:grid-cols-2">
+          {[
+            ["Rejected", "text-alert", "-0.056", "Weakened on purpose (identity features removed). 5,000 events, 95% CI -0.084 to -0.028."],
+            ["Promoted", "text-success", "+0.022", "Retrained on a later window. 20,000 events, 95% CI +0.007 to +0.037."],
+          ].map(([verdict, tone, diff, detail]) => (
+            <div key={verdict} className="border border-line bg-ground p-5">
+              <p className={`label ${tone}`}>{verdict}</p>
+              <p className="display mt-2 text-5xl">{diff}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">{detail}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
 }
@@ -340,5 +340,5 @@ export const caseVisuals: Record<string, () => React.JSX.Element> = {
   movielens: MovieLens,
   quickpark: QuickPark,
   "comment-category-prediction": CommentCategory,
-  venturelens: VentureLens,
+  tripwire: Tripwire,
 };

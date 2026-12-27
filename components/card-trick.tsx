@@ -8,9 +8,9 @@ import { ArrowRight } from "./icons";
 // Theatre, not mind reading: the "prediction" is written after the pick, and the note admits it.
 const roles = [
   { id: "backend", label: "Backend", suit: "♠", files: ["idempotent-event-processor", "nakhrali", "quickpark"] },
-  { id: "fullstack", label: "Full-stack", suit: "♥", files: ["nakhrali", "venturelens", "quickpark"] },
-  { id: "ml", label: "Machine learning", suit: "♦", files: ["movielens", "comment-category-prediction"] },
-  { id: "ai", label: "AI / LLM apps", suit: "♣", files: ["venturelens", "movielens"] },
+  { id: "fullstack", label: "Full-stack", suit: "♥", files: ["nakhrali", "quickpark", "readme-intelligence"] },
+  { id: "ml", label: "Machine learning", suit: "♦", files: ["tripwire", "movielens", "comment-category-prediction"] },
+  { id: "mlops", label: "MLOps", suit: "♣", files: ["tripwire", "movielens"] },
 ];
 
 // A new order that is never the same as the current one.

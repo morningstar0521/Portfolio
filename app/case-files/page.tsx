@@ -4,7 +4,7 @@ import { CaseFilter } from "@/components/case-filter";
 export const metadata: Metadata = {
   title: "The Case Archive",
   description:
-    "Seven case files: production e-commerce, reliable backends, developer tooling, recommender systems, NLP and AI products by Shubh Ghiya.",
+    "Seven case files: production e-commerce, reliable backends, developer tooling, recommender systems, NLP and fraud scoring by Shubh Ghiya.",
   alternates: { canonical: "/case-files" },
 };
 

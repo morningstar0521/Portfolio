@@ -15,7 +15,7 @@ const spots = [
   { x: 50, y: 84, r: 1 },
 ];
 const subject = { x: 50, y: 47 };
-const area: Record<string, string> = { BACKEND: "Backend", "FULL-STACK": "Full-stack", "MACHINE LEARNING": "ML", AI: "AI", "DEVELOPER TOOLS": "Dev tools" };
+const area: Record<string, string> = { BACKEND: "Backend", "FULL-STACK": "Full-stack", "MACHINE LEARNING": "ML", "DEVELOPER TOOLS": "Dev tools" };
 const redJohn = { x: 81, y: 81 };
 
 const highlight = cases

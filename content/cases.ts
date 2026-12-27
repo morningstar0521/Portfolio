@@ -2,7 +2,7 @@
 // (verified or stated there) and the PRD's do-not-claim lists. Never add a number
 // here that is not in those files.
 
-export type Category = "BACKEND" | "FULL-STACK" | "MACHINE LEARNING" | "AI" | "DEVELOPER TOOLS";
+export type Category = "BACKEND" | "FULL-STACK" | "MACHINE LEARNING" | "DEVELOPER TOOLS";
 
 /** What kind of proof a number is. Keeps a local benchmark from rendering as production. */
 export type EvidenceKind =
@@ -480,76 +480,87 @@ export const cases: CaseFile[] = [
     lastVerified: "2026-10-30",
   },
   {
-    slug: "venturelens",
+    slug: "tripwire",
     number: "07",
-    title: "The Startup Question",
-    name: "VentureLens",
-    classification: "AI · full-stack",
-    categories: ["AI", "FULL-STACK"],
-    status: "LIVE",
-    period: "2026",
-    note: "Two opinions. A third if both go quiet.",
-    opening: "An idea is not a business plan. VentureLens turns an early concept into a structured set of assumptions that can be examined.",
-    summary: "Two AI pipelines analyse a startup idea in parallel and combine into a weighted 0–100 Venture Score, with rule-based fallbacks.",
+    title: "The Model on Probation",
+    name: "Tripwire",
+    classification: "Machine learning · MLOps · fraud scoring",
+    categories: ["MACHINE LEARNING", "BACKEND"],
+    status: "LOCAL PROJECT",
+    period: "Dec 2026",
+    note: "Trust the model. Then have it followed.",
+    opening: "Training a fraud model is the easy half. The hard half is knowing when to stop trusting it, and when a new one has earned its place.",
+    summary:
+      "Fraud scoring on a payment-event stream, with drift monitoring, shadow scoring and a promotion test before any new model takes over.",
     problem:
-      "An AI-assisted startup-validation platform: score an idea across weighted dimensions, then help the founder assemble a team, without the product breaking when a model provider is down.",
-    role: ["Solo project (all 28 commits)."],
-    stack: ["TypeScript", "Next.js 15 (App Router, Server Actions)", "React 19", "Tailwind CSS 4", "NextAuth v5", "Zod", "Neon PostgreSQL", "Google Gemini 2.5 Flash", "Groq (gpt-oss-120b, with model fallbacks)", "Vercel"],
-    stackShort: ["Next.js 15", "TypeScript", "NextAuth v5", "Gemini + Groq", "PostgreSQL"],
-    suspects: ["A model provider going down", "Sections a model fails to fill", "Duplicate roles in a founding team"],
-    headline: { value: "2 pipelines + rules", label: "parallel AI analysis with rule-based fallbacks", kind: "code-verified" },
+      "Score every payment event for fraud without missing or double-scoring one, even when a worker crashes. Then watch the model for drift, and replace it only when a challenger proves it is better on the same events.",
+    role: ["Solo project.", "Runs on top of my Idempotent Event Processor (Case 02), used as a pinned image."],
+    stack: ["Python 3.13", "LightGBM", "scikit-learn", "pandas", "FastAPI", "Redis Streams", "PostgreSQL 16", "Streamlit", "Altair", "Docker Compose", "GitHub Actions", "pytest"],
+    stackShort: ["LightGBM", "FastAPI", "Redis Streams", "PostgreSQL 16", "Docker"],
+    suspects: ["Events missed or scored twice", "A model that quietly goes stale", "A new model that only looks better"],
+    headline: { value: "0.586", label: "PR-AUC on a time-ordered test window, vs 0.167 for logistic regression", kind: "offline-eval", note: "± 0.002 over 3 seeds" },
     evidence: [
-      { value: "0–100", label: "Venture Score from two AI pipelines run in parallel (Gemini: market · Groq: competition, risk, feasibility)", kind: "code-verified" },
-      { value: "5", label: "weighted dimensions: market, feasibility, competition, risk, innovation", kind: "code-verified" },
-      { value: "3-tier", label: "fallback for team suggestions: Gemini → Groq → rules", kind: "code-verified" },
-      { value: "70+", label: "score required to unlock team building, enforced on the server", kind: "code-verified" },
-      { value: "3", label: "roles (founder, contributor, admin) in Edge middleware", kind: "code-verified" },
+      { value: "0.167 → 0.586", label: "PR-AUC, logistic regression → LightGBM", kind: "offline-eval", note: "± 0.002 over 3 seeds; 44,290 test rows" },
+      { value: "50.3%", label: "of fraud caught at a 1% false-positive rate", kind: "offline-eval", note: "Seed 42" },
+      { value: "+0.022", label: "PR-AUC gain that promoted the retrained model, on 20,000 replayed events", kind: "offline-eval", note: "95% CI +0.007 to +0.037" },
+      { value: "155 ms", label: "end-to-end p95 at 50 events/s", kind: "local-benchmark", note: "Apple M1 Pro, Docker" },
+      { value: "1,000 / 1,000", label: "events scored once after the Redis stream database was wiped twice mid-run", kind: "code-verified", note: "Synthetic fixture; feature store kept" },
+      { value: "191", label: "tests on pandas 2 and 3, then a full Docker smoke test in CI", kind: "code-verified" },
     ],
     story: [
       {
-        title: "Two analysts, one score",
+        title: "One event, one score",
         points: [
-          "Two pipelines run in parallel: Gemini 2.5 Flash analyses market potential (falling back to Groq), while Groq analyses competition, risk and feasibility.",
-          "Groq tries gpt-oss-120b first and moves down a list of models if one fails, with a 20-second timeout per request.",
-          "Weights: market 30%, feasibility 25%, competition 20%, risk 15%, innovation 10%.",
-          "Model output is normalised field by field; anything missing or malformed is filled from a rule-based scorer, so a report always renders.",
+          "Each score is written to PostgreSQL before the stream message is acknowledged, with one row allowed per event and model version.",
+          "A chaos test kills the scorer between the write and the acknowledgement. The replacement picks up the message and the table still holds one row.",
+          "Training and serving share one feature package. Parity tests match features within 1e-9 and scores within 1e-12.",
         ],
       },
       {
-        title: "Building the team",
+        title: "The queue that kept growing",
         points: [
-          "A team-composition engine suggests founding roles with a 3-tier fallback (Gemini, then Groq, then rules).",
-          "Suggestions that duplicate roles already posted are removed.",
-          "Team building unlocks only at a score of 70+, checked in both the server action and the API route.",
+          "Scoring one event at a time could not keep up at 50 events/s: end-to-end p95 reached 13.3 s.",
+          "Scoring each stream batch in one model call, while still writing and acknowledging every event on its own, cut it to 155 ms.",
+          "The full pipeline held about 220 events/s locally. The single sequential sender was the limit, not the scorer.",
         ],
       },
       {
-        title: "Access control",
+        title: "Watching for drift",
         points: [
-          "NextAuth v5 JWT sessions with founder, contributor and admin roles enforced in Edge middleware.",
-          "Zod-validated server actions over 4 PostgreSQL tables (~8.8K lines of TypeScript).",
+          "PSI is tracked on 16 features, plus recall once the true labels arrive.",
+          "The natural replay never drifted enough to raise an alarm, so the alarm was tested with a clearly labelled injected shift.",
+        ],
+      },
+      {
+        title: "Earning the promotion",
+        points: [
+          "A challenger scores the same events in shadow. Its decisions never reach the review queue.",
+          "The criteria were fixed in advance: a bootstrap interval on PR-AUC, McNemar on review decisions and a latency budget.",
+          "A deliberately weakened model was rejected. A retrained one was promoted.",
         ],
       },
     ],
     lessons: [
-      "An LLM feature needs a non-LLM path. When both providers fail, the rule-based fallback keeps the product usable, even if the answer is simpler.",
-      "A rule enforced only in the UI is a suggestion. The 70+ gate is checked on every server path that can create a team.",
+      "Test the features you are proud of. The velocity features gave no measurable lift; the identity features added 0.021 PR-AUC.",
+      "Make sure the test can say no. Running a model that should lose through the promotion test is what makes a pass mean something.",
     ],
     links: [
-      { label: "Try VentureLens", href: "https://venturelens-beige.vercel.app/", kind: "live" },
-      { label: "View the source", href: `${GH}/VentureLens`, kind: "source" },
+      { label: "Open the live dashboard", href: "https://tripwire-fraud.streamlit.app/", kind: "live" },
+      { label: "View the source", href: `${GH}/tripwire`, kind: "source" },
     ],
-    hero: { src: "/cases/venturelens/landing.webp", alt: "VentureLens landing page: turn your startup idea into a decision-ready venture report", caption: "venturelens, live on Vercel", width: 2000, height: 1139 },
+    caveat:
+      "A replay of historical IEEE-CIS transactions, not production traffic. The live dashboard is a snapshot of a local run; the scoring stack itself is not hosted. Latency and throughput are local.",
+    hero: { src: "/cases/tripwire/scores.webp", alt: "Tripwire dashboard charts comparing champion and challenger score distributions", caption: "Champion vs challenger", width: 1280, height: 465 },
     shots: [
-      { src: "/cases/venturelens/score-report.webp", alt: "VentureLens report showing a Venture Score of 75 out of 100 with five dimension bars", caption: "Report for a sample idea (ClinicQ): 75/100 across five weighted dimensions.", width: 2000, height: 1127 },
-      { src: "/cases/venturelens/market-competition.webp", alt: "Market potential, competition analysis, risk factors and feasibility sections of a VentureLens report", caption: "Market, competition, risk and feasibility. Figures are the AI's estimates for a sample idea.", width: 2000, height: 1135 },
-      { src: "/cases/venturelens/team-builder.webp", alt: "AI-assisted team builder suggesting a Co-founder and CTO role with skills", caption: "Unlocked at 70+: AI-suggested founding roles, editable before posting.", width: 2000, height: 1132 },
+      { src: "/cases/tripwire/scores.webp", alt: "Score distribution and 90th percentile score for the champion and challenger models", caption: "Both models score the same 20,000 replayed events.", width: 1280, height: 465 },
+      { src: "/cases/tripwire/drift.webp", alt: "Bar chart of PSI for 16 features, all below 0.10, with a table of rule decisions", caption: "Drift check: every feature stayed below 0.10 in this run. Below it, the log of automated decisions.", width: 1280, height: 877 },
+      { src: "/cases/tripwire/disagreement.webp", alt: "Line chart of how often the two models made different review decisions", caption: "How often the challenger would have decided differently: 859 of 20,000 events.", width: 1280, height: 512 },
     ],
-    lastVerified: "2026-11-04",
+    lastVerified: "2026-12-27",
   },
 ];
 
-export const categories: Category[] = ["BACKEND", "FULL-STACK", "MACHINE LEARNING", "AI", "DEVELOPER TOOLS"];
+export const categories: Category[] = ["BACKEND", "FULL-STACK", "MACHINE LEARNING", "DEVELOPER TOOLS"];
 
 export function getCase(slug: string) {
   return cases.find((c) => c.slug === slug);
