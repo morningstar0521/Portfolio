@@ -1,6 +1,6 @@
-// Set SITE_URL in the deploy environment (e.g. https://your-domain.com) so canonical
-// URLs, the sitemap and Open Graph links point at the real domain.
-export const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+// Used for canonical URLs, the sitemap and Open Graph links.
+// Set SITE_URL in the deploy environment only if the site moves to another domain.
+export const siteUrl = process.env.SITE_URL || "https://shubhghiya.vercel.app";
 
 export const nav = [
   { href: "/", label: "Home" },
